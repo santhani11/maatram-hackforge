@@ -1,0 +1,100 @@
+:root {
+  --ink: #15171c;
+  --slate: #5a6472;
+  --paper: #eef0f3;
+  --panel: #ffffff;
+  --line: #d6dae0;
+  --amber: #f2b01e;
+  --amber-deep: #8a5a00;
+  --green: #1d7a4b;
+  --rose: #a3283c;
+  --blue: #2557a7;
+  --radius: 6px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; display: grid; grid-template-columns: 240px 1fr; min-height: 100vh;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--paper); }
+
+.rail { background: var(--ink); color: #e9ebef; padding: 24px 20px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 28px; }
+.brand { display: flex; gap: 12px; align-items: center; }
+.brand strong { display: block; font-size: 18px; letter-spacing: .01em; }
+.brand small { color: #aab0ba; }
+.mark { width: 38px; height: 38px; display: grid; place-items: center; background: var(--amber); color: var(--ink); font-weight: 800; font-size: 20px; border-radius: 4px; }
+
+/* The journey: applicant -> reviewer -> alumnus, drawn as a connected line */
+#nav { display: flex; flex-direction: column; position: relative; }
+#nav button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 12px 0; position: relative; color: #b8bec8; font-weight: 500; }
+#nav button i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #5b6270; background: var(--ink); position: relative; z-index: 1; }
+#nav button:not(.aside):not(:nth-last-child(2))::after { content: ""; position: absolute; left: 5px; top: 30px; height: calc(100% - 6px); width: 2px; background: #3a404b; }
+#nav button.aside { margin-top: 14px; padding-top: 18px; border-top: 1px solid #2c313b; }
+#nav button.on { color: #fff; }
+#nav button.on i { border-color: var(--amber); background: var(--amber); }
+#nav button:focus-visible, .docs:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+.keybox { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #aab0ba; margin-top: auto; }
+.keybox input { background: #20242c; border: 1px solid #343a45; color: #fff; }
+.docs { color: #aab0ba; font-size: 13px; }
+
+main { padding: 32px clamp(16px, 4vw, 48px); max-width: 980px; width: 100%; }
+.view { display: none; }
+.view.on { display: block; }
+header h2 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.01em; }
+header p { margin: 0 0 20px; color: var(--slate); max-width: 62ch; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
+.panel h3 { margin: 0 0 10px; font-size: 16px; }
+.hint { color: var(--slate); margin: 0 0 12px; max-width: 64ch; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 14px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--slate); font-weight: 600; }
+label.inline { flex-direction: row; align-items: center; gap: 6px; font-weight: 500; }
+input, select { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; min-width: 0; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+input[type=checkbox] { width: 16px; height: 16px; padding: 0; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 4px 0 8px; }
+.actions.bar { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.actions.bar input { flex: 1 1 220px; }
+button { font: inherit; font-weight: 600; border: 1px solid var(--ink); background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 4px; cursor: pointer; }
+button:hover { background: #2b2f38; }
+button.secondary { background: #fff; color: var(--ink); }
+button.secondary:hover { background: #f4f5f7; }
+button.ghost { background: transparent; border-color: transparent; color: var(--slate); text-decoration: underline; }
+button.danger { background: var(--rose); border-color: var(--rose); }
+button:disabled { opacity: .5; cursor: wait; }
+
+.state { color: var(--slate); margin: 8px 0 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--slate); font-weight: 600; font-size: 13px; }
+td.mono, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+.tag { padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #e7e9ed; }
+.tag.selected { background: #d6efe2; color: var(--green); }
+.tag.rejected { background: #f6dde1; color: var(--rose); }
+.tag.shortlisted { background: #dce6f7; color: var(--blue); }
+.tag.submitted { background: #fbefcf; color: var(--amber-deep); }
+
+.card { border-left: 3px solid var(--amber); padding: 4px 0 4px 12px; margin: 10px 0; }
+.card small { color: var(--slate); }
+
+/* Event log as a stream with a time line */
+.stream { list-style: none; margin: 8px 0 0; padding: 0 0 0 18px; border-left: 2px solid var(--line); }
+.stream li { position: relative; padding: 0 0 12px 14px; }
+.stream li::before { content: ""; position: absolute; left: -24px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); border: 2px solid #fff; }
+.stream .type { font-weight: 600; }
+.stream .meta { color: var(--slate); font-size: 13px; }
+.stream pre { margin: 4px 0 0; font-size: 12px; white-space: pre-wrap; word-break: break-word; color: var(--slate); }
+
+#toast { position: fixed; right: 20px; bottom: 20px; max-width: min(420px, calc(100vw - 40px)); margin: 0; padding: 12px 16px; border-radius: 4px;
+  background: var(--ink); color: #fff; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10; }
+#toast.show { opacity: 1; transform: none; }
+#toast.bad { background: var(--rose); }
+
+@media (max-width: 760px) {
+  body { grid-template-columns: 1fr; }
+  .rail { position: static; height: auto; gap: 16px; }
+  #nav { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; }
+  #nav button::after { display: none !important; }
+  #nav button.aside { margin: 0; padding-top: 12px; border: 0; }
+  .keybox { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

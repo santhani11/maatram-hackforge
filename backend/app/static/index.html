@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maatram · Student lifecycle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="rail">
+  <div class="brand"><span class="mark">M</span><div><strong>Maatram</strong><small>Student lifecycle</small></div></div>
+  <nav id="nav" aria-label="Sections">
+    <button data-view="apply" class="on"><i></i>Apply</button>
+    <button data-view="review"><i></i>Review</button>
+    <button data-view="alumni"><i></i>Alumni</button>
+    <button data-view="log" class="aside"><i></i>Event log</button>
+  </nav>
+  <label class="keybox">Staff key
+    <input id="staffKey" type="password" autocomplete="off" placeholder="Needed for Review, Alumni, Event log">
+  </label>
+  <a class="docs" href="/docs" target="_blank" rel="noopener">API documentation</a>
+</aside>
+
+<main>
+  <p id="toast" role="status" aria-live="polite"></p>
+
+  <!-- APPLY -->
+  <section id="view-apply" class="view on">
+    <header><h2>Apply to Maatram</h2><p>Save a draft any time and come back. Your draft stays on this device until you submit.</p></header>
+    <div class="panel">
+      <p id="appState" class="state">No application started yet.</p>
+      <div class="grid">
+        <label>Intake<select id="cycle"></select></label>
+        <label>Full name<input id="name" autocomplete="name"></label>
+        <label>Email<input id="email" type="email" autocomplete="email"></label>
+        <label>Programme<input id="program" placeholder="e.g. B.Sc Computer Science"></label>
+        <label>Phone<input id="phone" inputmode="tel"></label>
+      </div>
+      <div class="actions">
+        <button id="saveDraft" class="secondary">Save draft</button>
+        <button id="submitApp">Submit application</button>
+        <button id="newApp" class="ghost">Start a new application</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Supporting document</h3>
+      <p class="hint">PDF, PNG or JPEG. The file goes straight to storage through a short-lived link; the server checks its type and size first, and again after it arrives.</p>
+      <div class="actions">
+        <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg">
+        <button id="uploadBtn" class="secondary">Upload document</button>
+      </div>
+      <p id="uploadState" class="state"></p>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="view-review" class="view">
+    <header><h2>Review applications</h2><p>Filter, tick the applications you want, then decide in bulk.</p></header>
+    <div class="panel">
+      <div class="grid">
+        <label>Intake<select id="fCycle"><option value="">All</option></select></label>
+        <label>Status<select id="fStatus"><option value="">All</option><option>draft</option><option>submitted</option><option>shortlisted</option><option>selected</option><option>rejected</option></select></label>
+      </div>
+      <div class="actions"><button id="loadApps" class="secondary">Load applications</button></div>
+      <div class="scroll"><table id="appsTable"><thead><tr><th><input type="checkbox" id="checkAll" aria-label="Select all"></th><th>ID</th><th>Name</th><th>Email</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      <div class="actions bar">
+        <input id="reason" placeholder="Reason (required to reject)">
+        <button data-decide="shortlist" class="secondary">Shortlist</button>
+        <button data-decide="select">Select</button>
+        <button data-decide="reject" class="danger">Reject</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Compare intakes</h3>
+      <div class="grid">
+        <label>Year<input id="yearA" type="number" value="2025"></label>
+        <label>Compared with<input id="yearB" type="number" value="2026"></label>
+      </div>
+      <div class="actions"><button id="compareBtn" class="secondary">Compare</button></div>
+      <div id="compareOut" class="scroll"></div>
+    </div>
+    <div class="panel">
+      <h3>Audit trail</h3>
+      <div class="actions"><input id="histId" type="number" placeholder="Application ID"><button id="histBtn" class="secondary">Show history</button></div>
+      <div id="histOut" class="scroll"></div>
+    </div>
+  </section>
+
+  <!-- ALUMNI -->
+  <section id="view-alumni" class="view">
+    <header><h2>Alumni careers</h2><p>Company names are cleaned with fixed rules, so “Acme Pvt. Ltd.” and “ACME Private Limited” are one company.</p></header>
+    <div class="panel">
+      <h3>Find alumni by company</h3>
+      <div class="actions"><input id="qCompany" placeholder="Company name"><label class="inline"><input type="checkbox" id="qEver"> include past employers</label><button id="qBtn" class="secondary">Search</button><button id="listAlumni" class="ghost">List all</button></div>
+      <div id="alumniOut" class="scroll"></div>
+    </div>
+    <div class="panel">
+      <h3>Profile</h3>
+      <div class="actions"><input id="pId" type="number" placeholder="Alumnus ID"><button id="pBtn" class="secondary">Show profile</button></div>
+      <div id="profileOut"></div>
+    </div>
+    <div class="panel">
+      <h3>Add alumnus</h3>
+      <div class="grid"><label>Name<input id="aName"></label><label>Email (optional)<input id="aEmail" type="email"></label></div>
+      <div class="actions"><button id="aBtn" class="secondary">Add alumnus</button></div>
+      <h3>Add career entry</h3>
+      <div class="grid">
+        <label>Alumnus ID<input id="cId" type="number"></label>
+        <label>Company<input id="cCompany"></label>
+        <label>Title<input id="cTitle"></label>
+        <label>Start date<input id="cStart" type="date"></label>
+        <label>End date (blank if current)<input id="cEnd" type="date"></label>
+        <label>Source<select id="cSource"><option value="placement">placement</option><option value="referral">referral</option><option value="self_reported">self reported</option></select></label>
+      </div>
+      <div class="actions"><button id="cBtn" class="secondary">Add career entry</button></div>
+    </div>
+  </section>
+
+  <!-- EVENT LOG -->
+  <section id="view-log" class="view">
+    <header><h2>Event log</h2><p>Every change is recorded here, in the same transaction as the change itself.</p></header>
+    <div class="panel">
+      <h3>Replay for the notification worker</h3>
+      <div class="actions">
+        <select id="rMode"><option value="bookmark">From its bookmark</option><option value="start">From the very start</option><option value="time">From a given time</option></select>
+        <input id="rTime" type="datetime-local">
+        <button id="rBtn" class="secondary">Run replay</button>
+      </div>
+      <p id="rOut" class="state"></p>
+    </div>
+    <div class="panel">
+      <h3>Emails sent</h3>
+      <div class="actions"><button id="emBtn" class="secondary">Refresh</button></div>
+      <div id="emOut" class="scroll"></div>
+    </div>
+    <div class="panel">
+      <h3>Latest events</h3>
+      <div class="actions"><button id="evBtn" class="secondary">Refresh</button></div>
+      <ol id="evOut" class="stream"></ol>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
