@@ -29,6 +29,10 @@ class FakeStorage:
         return {"url": "http://fake-storage/upload",
                 "fields": {"key": key, "Content-Type": content_type}}
 
+    def presign_put(self, key, content_type, size_bytes):
+        return {"url": "http://fake-storage/" + key, "method": "PUT",
+                "headers": {"Content-Type": content_type}, "fields": {}}
+
     def head(self, key):
         return self.objects.get(key)
 

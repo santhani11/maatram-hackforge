@@ -56,6 +56,15 @@ class S3Storage:
             Conditions=[{"Content-Type": content_type}, ["content-length-range", 1, max_bytes]],
             ExpiresIn=self.settings.presign_expiry)
 
+    def presign_put(self, key, content_type, size_bytes):
+        """For providers without browser POST forms (Cloudflare R2, Backblaze B2). The signed link
+        is for exactly this content type and size; the server checks the object again afterwards."""
+        url = self.public.generate_presigned_url(
+            "put_object", ExpiresIn=self.settings.presign_expiry,
+            Params={"Bucket": self.settings.s3_bucket, "Key": key,
+                    "ContentType": content_type, "ContentLength": size_bytes})
+        return {"url": url, "method": "PUT", "headers": {"Content-Type": content_type}, "fields": {}}
+
     def head(self, key):
         from botocore.exceptions import ClientError
         try:

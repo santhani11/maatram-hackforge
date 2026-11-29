@@ -18,6 +18,9 @@ class Settings:
     presign_expiry: int
     settle_seconds: int
     worker_poll_seconds: int
+    s3_upload_mode: str
+    run_worker_in_api: bool
+    db_ssl: bool
 
 
 def get_settings() -> Settings:
@@ -37,4 +40,7 @@ def get_settings() -> Settings:
         presign_expiry=int(e.get("PRESIGN_EXPIRY_SECONDS", "300")),
         settle_seconds=int(e.get("REPLAY_SETTLE_SECONDS", "60")),
         worker_poll_seconds=int(e.get("WORKER_POLL_SECONDS", "5")),
+        s3_upload_mode=e.get("S3_UPLOAD_MODE", "post").lower(),          # post (MinIO, AWS) or put (R2, B2)
+        run_worker_in_api=e.get("RUN_WORKER_IN_API", "").lower() in ("1", "true", "yes"),
+        db_ssl=e.get("DB_SSL", "").lower() in ("1", "true", "yes"),      # needed by cloud MySQL such as Aiven
     )

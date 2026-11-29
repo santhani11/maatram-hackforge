@@ -19,6 +19,12 @@ def get_engine():
                 kwargs["poolclass"] = StaticPool
         else:
             kwargs = {"pool_pre_ping": True, "pool_recycle": 1800}
+            if get_settings().db_ssl:
+                import ssl
+                ctx = ssl.create_default_context()
+                ctx.check_hostname = False          # encrypted, but the server certificate is not checked
+                ctx.verify_mode = ssl.CERT_NONE
+                kwargs["connect_args"] = {"ssl": ctx}
         _engine = create_engine(url, **kwargs)
         _session_factory = sessionmaker(bind=_engine, autoflush=False, expire_on_commit=False)
     return _engine

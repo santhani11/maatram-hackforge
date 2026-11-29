@@ -45,6 +45,17 @@ def run_once(consumer, mode="bookmark", from_time=None):
     return result
 
 
+def loop_forever(consumer="notifier"):
+    poll = get_settings().worker_poll_seconds
+    log.info("Worker started, polling every %ss", poll)
+    while True:
+        try:
+            run_once(consumer)
+        except Exception:
+            log.exception("Replay pass failed; will retry")
+        time.sleep(poll)
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser()
@@ -63,14 +74,7 @@ def main():
     if args.once:
         print(run_once(args.consumer))
         return
-    poll = get_settings().worker_poll_seconds
-    log.info("Worker started, polling every %ss", poll)
-    while True:
-        try:
-            run_once(args.consumer)
-        except Exception:
-            log.exception("Replay pass failed; will retry")
-        time.sleep(poll)
+    loop_forever(args.consumer)
 
 
 if __name__ == "__main__":

@@ -122,10 +122,15 @@ action($("#uploadBtn"), async () => {
   const signed = await api("/uploads/sign", { method: "POST", token: current.token,
     body: { owner_type: "application", owner_id: current.id, filename: file.name, content_type: file.type, size_bytes: file.size } });
   $("#uploadState").textContent = "Uploading…";
-  const form = new FormData();
-  Object.entries(signed.fields).forEach(([key, value]) => form.append(key, value));
-  form.append("file", file);                   // the file field must come last
-  const sent = await fetch(signed.url, { method: "POST", body: form });
+  let sent;
+  if (signed.method === "PUT") {               // providers such as Cloudflare R2 and Backblaze B2
+    sent = await fetch(signed.url, { method: "PUT", headers: signed.headers, body: file });
+  } else {                                     // MinIO / AWS S3 signed form
+    const form = new FormData();
+    Object.entries(signed.fields).forEach(([key, value]) => form.append(key, value));
+    form.append("file", file);                 // the file field must come last
+    sent = await fetch(signed.url, { method: "POST", body: form });
+  }
   if (!sent.ok) throw new Error("Storage refused the file (" + sent.status + "). It may be too large or the wrong type.");
   const done = await api(`/uploads/${signed.upload_id}/confirm`, { method: "POST", token: current.token });
   $("#uploadState").textContent = `Uploaded: ${done.filename || file.name}`;

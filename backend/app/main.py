@@ -10,6 +10,7 @@ from sqlalchemy.exc import OperationalError
 
 from . import models  # noqa: F401  (registers the tables)
 from .db import Base, get_engine
+from .config import get_settings
 from .errors import DomainError
 from .routers import admission, alumni, ops, uploads
 from .storage import get_storage
@@ -37,6 +38,10 @@ async def lifespan(app):
         get_storage().ensure_bucket()
     except Exception as exc:  # storage may still be starting; uploads will retry later
         log.warning("Object storage not ready yet: %s", exc)
+    if get_settings().run_worker_in_api:   # one-service hosting (e.g. Render free plan)
+        import threading
+        from .worker import loop_forever
+        threading.Thread(target=loop_forever, daemon=True, name="worker").start()
     yield
 
 

@@ -57,9 +57,15 @@ def sign_upload(body: UploadSignIn, db: Session = Depends(get_db), storage=Depen
                     size_bytes=body.size_bytes, status="pending", created_at=utcnow())
     db.add(upload)
     db.flush()
-    signed = storage.presign_post(key, body.content_type, settings.max_upload_bytes)
+    if settings.s3_upload_mode == "put":
+        signed = storage.presign_put(key, body.content_type, body.size_bytes)
+    else:
+        signed = storage.presign_post(key, body.content_type, settings.max_upload_bytes)
+        signed.setdefault("method", "POST")
+        signed.setdefault("headers", {})
     db.commit()
     return {"upload_id": upload.id, "object_key": key, "url": signed["url"],
+            "method": signed["method"], "headers": signed["headers"],
             "fields": signed["fields"], "expires_in": settings.presign_expiry,
             "max_bytes": settings.max_upload_bytes}
 
