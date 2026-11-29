@@ -14,6 +14,10 @@ It has the four connected parts from the problem statement:
 
 Everything uses **synthetic data only**.
 
+> **Storage image:** MinIO withdrew its public Docker images in 2026, so `docker-compose.yml` uses
+> `pgsty/silo`, a MinIO-compatible S3 server that reads the same `MINIO_ROOT_*` settings. Any
+> S3-compatible service works by changing the `S3_*` settings.
+
 ## Run it
 
 You need Docker with Docker Compose.
@@ -28,7 +32,7 @@ Open:
 
 * **http://localhost:8000**: the app (Apply, Review, Alumni, Event log)
 * http://localhost:8000/docs: interactive API documentation
-* http://localhost:9001: MinIO console (log in with the MinIO values from `.env`)
+* http://localhost:9001: storage console (log in with the `MINIO_ROOT_*` values from `.env`; may be limited in Silo)
 
 Paste the `STAFF_API_KEY` from `.env` into the "Staff key" box on the left of the app to use
 Review, Alumni and Event log. Applicants never need it.

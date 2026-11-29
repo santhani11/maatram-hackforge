@@ -13,7 +13,8 @@ from datetime import datetime
 from sqlalchemy import inspect
 
 from .config import get_settings
-from .db import get_engine, new_session
+from . import models  # noqa: F401  (registers the tables)
+from .db import Base, get_engine, new_session
 from .handlers import CONSUMERS
 from .replay import run_replay
 from .utils import to_naive_utc
@@ -25,7 +26,8 @@ def wait_for_schema():
     engine = get_engine()
     while True:
         try:
-            if inspect(engine).has_table("events"):
+            existing = set(inspect(engine).get_table_names())
+            if set(Base.metadata.tables) <= existing:   # wait for ALL tables, not just the first one
                 return
         except Exception as exc:
             log.warning("Waiting for the database: %s", exc.__class__.__name__)

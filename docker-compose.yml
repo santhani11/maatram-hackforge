@@ -26,6 +26,7 @@ services:
       retries: 30
 
   minio:
+    # MinIO removed its public images in 2026. Silo is a MinIO-compatible S3 server (same settings).
     image: pgsty/silo:latest
     command: server /data --console-address ":9001"
     environment:

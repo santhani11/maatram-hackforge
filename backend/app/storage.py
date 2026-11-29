@@ -7,6 +7,7 @@ class S3Storage:
         self.settings = get_settings()
         self._internal = None
         self._public = None
+        self._bucket_ready = False
 
     def _make_client(self, endpoint):
         import boto3
@@ -43,6 +44,12 @@ class S3Storage:
     def presign_post(self, key, content_type, max_bytes):
         """A short-lived signed form. The storage service itself enforces the content type
         and the size range, so an oversized file is refused even if the browser tries."""
+        if not self._bucket_ready:   # storage may have started after the API: try again now
+            try:
+                self.ensure_bucket()
+                self._bucket_ready = True
+            except Exception:
+                pass   # the browser upload will then fail with a clear storage error
         return self.public.generate_presigned_post(
             Bucket=self.settings.s3_bucket, Key=key,
             Fields={"Content-Type": content_type},
